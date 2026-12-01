@@ -1,5 +1,12 @@
-const IP_ESP32 = "http://10.14.55.234";
-const IP_ESP32_CAM = "http://10.14.52.250:81/stream";
+const parametros = new URLSearchParams(window.location.search);
+const nomeSala = parametros.get('sala');
+
+const configSalaAtual = (typeof obterConfigSala === "function")
+    ? obterConfigSala(nomeSala || "1")
+    : null;
+
+const IP_ESP32 = configSalaAtual?.ip || "http://10.14.53.149";
+const IP_ESP32_CAM = configSalaAtual?.cam || "http://10.14.52.250:81/stream";
 
 const TEMP_MIN = 16;
 const TEMP_MAX = 30;
@@ -319,3 +326,6 @@ renderPorta();
 renderLuz();
 renderAr(1);
 renderAr(2);
+
+atualizarStatus();
+setInterval(atualizarStatus, 5000);
