@@ -33,9 +33,15 @@
                             <span class="material-symbols-outlined">map</span> Planta da Faculdade
                         </button>
                     </div>
+
                     <div class="system-status">
                         <span class="status-dot"></span>
                         <span>Sistema Operacional</span>
+                    </div>
+
+                    <div id="chatBridgeStatus" class="system-status bridge-conectando" title="Ponte com AppTrocaMensagem">
+                        <span class="status-dot"></span>
+                        <span id="chatBridgeText">Chat: Iniciando...</span>
                     </div>
                 </div>
             </div>
@@ -242,5 +248,6 @@
 
         <script src="config_salas.js"></script>
         <script src="script.js"></script>
+        <script type="module" src="bridge_chat.js"></script>
     </body>
 </html>
