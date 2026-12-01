@@ -1,3 +1,7 @@
+const TEMP_MIN = 16;
+const TEMP_MAX = 30;
+
+// 1. Tratamento da URL, configuração da sala e definição de 'tituloFormatado'
 const parametros = new URLSearchParams(window.location.search);
 const nomeSala = parametros.get('sala');
 
@@ -7,13 +11,6 @@ const configSalaAtual = (typeof obterConfigSala === "function")
 
 const IP_ESP32 = configSalaAtual?.ip || "http://10.14.53.149";
 const IP_ESP32_CAM = configSalaAtual?.cam || "http://10.14.52.250:81/stream";
-
-const TEMP_MIN = 16;
-const TEMP_MAX = 30;
-
-// 1. Tratamento da URL e definição correta e global de 'tituloFormatado'
-const parametros = new URLSearchParams(window.location.search);
-const nomeSala = parametros.get('sala');
 
 let tituloFormatado = "Sala --";
 
