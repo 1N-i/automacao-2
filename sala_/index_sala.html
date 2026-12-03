@@ -27,9 +27,15 @@
                     <h1 id="salaNum">Sala --</h1>
                 </div>
 
-                <div id="connectionStatus" class="connection-status desconnectado">
-                    <span class="status-dot"></span>
-                    <span id="statusText">Desconectado</span>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div id="connectionStatus" class="connection-status desconnectado">
+                        <span class="status-dot"></span>
+                        <span id="statusText">Desconectado</span>
+                    </div>
+                    <div id="chatBridgeStatus" class="system-status bridge-conectando" title="Clique para ver as últimas 6 mensagens">
+                        <span class="status-dot"></span>
+                        <span id="chatBridgeText">Chat: Iniciando...</span>
+                    </div>
                 </div>
             </div>
         </header>
@@ -148,5 +154,6 @@
 
         <script src="../config_salas.js"></script>
         <script src="script_sala.js"></script>
+        <script type="module" src="../bridge_chat.js"></script>
     </body>
 </html>

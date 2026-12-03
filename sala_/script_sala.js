@@ -325,4 +325,22 @@ renderAr(1);
 renderAr(2);
 
 atualizarStatus();
+window.addEventListener('esp32:statusAtualizado', (event) => {
+    const { nomeSala: salaAtualizada, estado } = event.detail || {};
+    if (!estado || salaAtualizada !== tituloFormatado) return;
+
+    portaVR = estado.porta;
+    luzVR = estado.iluminacao;
+    ar1VR = estado.ar1[0];
+    tempAr1 = estado.ar1[1];
+    ar2VR = estado.ar2[0];
+    tempAr2 = estado.ar2[1];
+
+    renderPorta();
+    renderLuz();
+    renderAr(1);
+    renderAr(2);
+    setConexaoStatus(true);
+});
+
 setInterval(atualizarStatus, 5000);
