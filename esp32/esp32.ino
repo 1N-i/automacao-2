@@ -8,13 +8,21 @@
 #include <IRsend.h>
 #include <IRac.h>
 #include <IRutils.h>
+#include <ESPmDNS.h>
 
 // Credenciais de Rede Wi-Fi
 //const char* ssid = "NOME_DA_SUA_REDE_WIFI";
 //const char* password = "SENHA_DA_SUA_REDE";
 
-const char* ssid = "Visitante";
-const char* password = "Bemvindo";
+// Credenciais da Rede Hotspot 4G
+const char* ssid = "NOME_DO_SEU_HOTSPOT_4G";
+const char* password = "SENHA_DO_SEU_HOTSPOT_4G";
+
+// Configuração de IP Fixo (ajuste os 3 primeiros números conforme o ipconfig)
+IPAddress local_IP(192, 168, 43, 201);
+IPAddress gateway(192, 168, 43, 1);
+IPAddress subnet(255, 255, 255, 0);
+IPAddress primaryDNS(8, 8, 8, 8);
 
 // Definição dos Pinos de Hardware
 const int PIN_RELE_LUZ = 5;       // Relé da luz
@@ -284,9 +292,14 @@ void setup() {
   Serial.print("Ar 01 configurado: "); Serial.println(arConfigurado(ar1) ? typeToString(ar1.next.protocol) : "Não");
   Serial.print("Ar 02 configurado: "); Serial.println(arConfigurado(ar2) ? typeToString(ar2.next.protocol) : "Não");
 
-  // Conexão Wi-Fi resiliente
+  // Conexão Wi-Fi resiliente com IP Fixo + mDNS
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
+
+  if (!WiFi.config(local_IP, gateway, subnet, primaryDNS)) {
+    Serial.println("[ERRO] Falha ao configurar IP estático no ESP32");
+  }
+
   WiFi.begin(ssid, password);
 
   Serial.print("Conectando ao Wi-Fi '");
@@ -294,7 +307,7 @@ void setup() {
   Serial.print("'");
 
   int tentativas = 0;
-  while (WiFi.status() != WL_CONNECTED && tentativas < 20) { // Timeout de 10s no boot
+  while (WiFi.status() != WL_CONNECTED && tentativas < 20) {
     delay(500);
     Serial.print(".");
     tentativas++;
@@ -304,8 +317,13 @@ void setup() {
     Serial.println("\n[Wi-Fi] Conectado com sucesso!");
     Serial.print("[Wi-Fi] ENDEREÇO IP DO ESP32: ");
     Serial.println(WiFi.localIP());
+
+    if (MDNS.begin("esp32-sala05")) {
+      MDNS.addService("http", "tcp", 80);
+      Serial.println("[mDNS] Nome fixo ativo: http://esp32-sala05.local");
+    }
   } else {
-    Serial.println("\n[AVISO] Não foi possível conectar ao Wi-Fi na inicialização. O sistema tentará reconectar em segundo plano.");
+    Serial.println("\n[AVISO] Não foi possível conectar ao Wi-Fi na inicialização. Tentando em segundo plano.");
   }
 
   // Registra as rotas da API
