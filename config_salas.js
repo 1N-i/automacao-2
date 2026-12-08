@@ -1,9 +1,8 @@
-const MODO_PROTOTIPO = true;
+const MODO_PROTOTIPO = false;
 
-// Altere o IP do protótipo para o IP estático que configurou no ESP32:
 const PROTOTIPO_CONFIG = {
-    ip: "http://10.14.53.149", // <-- Coloque o seu IP fixo exato aqui
-    cam: "http://10.14.52.250:81/stream"
+    ip: "http://10.14.55.123",
+    cam: "http://10.14.55.95:81/stream"
 };
 
 // Dicionário escalável para todas as salas e laboratórios (usado quando MODO_PROTOTIPO = false)
@@ -12,7 +11,7 @@ const SALAS_CONFIG = {
     "2":  { nome: "Sala 02", ip: "http://esp32-sala02.local", cam: "http://192.168.1.102:81/stream" },
     "3":  { nome: "Sala 03", ip: "http://esp32-sala03.local", cam: "http://192.168.1.103:81/stream" },
     "4":  { nome: "Sala 04", ip: "http://esp32-sala04.local", cam: "http://192.168.1.104:81/stream" },
-    "5":  { nome: "Sala 05", ip: "http://esp32-sala05.local", cam: "http://192.168.1.105:81/stream" },
+    "5":  { nome: "Sala 05", ip: "http://esp32-sala05.local", cam: "http://cam-sala05.local:81/stream" },
     "6":  { nome: "Sala 06", ip: "http://esp32-sala06.local", cam: "http://192.168.1.106:81/stream" },
     "7":  { nome: "Sala 07", ip: "http://esp32-sala07.local", cam: "http://192.168.1.107:81/stream" },
     "8":  { nome: "Sala 08", ip: "http://esp32-sala08.local", cam: "http://192.168.1.108:81/stream" },
