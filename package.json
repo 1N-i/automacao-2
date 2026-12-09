@@ -1,0 +1,36 @@
+{
+  "name": "automacao-cotur",
+  "version": "1.0.0",
+  "description": "Sistema de Automação de Salas - COTUR IFRJ",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:exe": "electron-builder --win portable",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "build": {
+    "appId": "br.edu.ifrj.cotur.automacao",
+    "productName": "Automacao COTUR",
+    "directories": {
+      "output": "dist-exe"
+    },
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "www/imagens/logoIF.png"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8",
+    "@capacitor/cli": "^6.2.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/android": "^6.2.0"
+  }
+}

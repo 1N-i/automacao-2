@@ -1,0 +1,9 @@
+{
+  "appId": "br.edu.ifrj.cotur.automacao",
+  "appName": "Automacao COTUR",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}
