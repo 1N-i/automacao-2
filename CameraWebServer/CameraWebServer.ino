@@ -1,16 +1,9 @@
 #include <Arduino.h>
 #include "esp_camera.h"
 #include <WiFi.h>
+#include <WiFiManager.h> // Permite ao usuário escolher a rede pelo navegador
 #include <ESPmDNS.h>
-
-// ===========================
-// Select camera model in board_config.h
-// ===========================
 #include "board_config.h"
-
-// Credenciais da Rede Hotspot 4G
-const char *ssid = "NOME_DO_SEU_HOTSPOT_4G";
-const char *password = "SENHA_DO_SEU_HOTSPOT_4G";
 
 void startCameraServer();
 void setupLedFlash();
@@ -41,103 +34,79 @@ void setup() {
   config.pin_reset = RESET_GPIO_NUM;
   config.xclk_freq_hz = 20000000;
   config.frame_size = FRAMESIZE_UXGA;
-  config.pixel_format = PIXFORMAT_JPEG;  // for streaming
-  //config.pixel_format = PIXFORMAT_RGB565; // for face detection/recognition
+  config.pixel_format = PIXFORMAT_JPEG;
   config.grab_mode = CAMERA_GRAB_WHEN_EMPTY;
   config.fb_location = CAMERA_FB_IN_PSRAM;
   config.jpeg_quality = 12;
   config.fb_count = 1;
 
-  // if PSRAM IC present, init with UXGA resolution and higher JPEG quality
-  //                      for larger pre-allocated frame buffer.
   if (config.pixel_format == PIXFORMAT_JPEG) {
     if (psramFound()) {
       config.jpeg_quality = 10;
       config.fb_count = 2;
       config.grab_mode = CAMERA_GRAB_LATEST;
     } else {
-      // Limit the frame size when PSRAM is not available
       config.frame_size = FRAMESIZE_SVGA;
       config.fb_location = CAMERA_FB_IN_DRAM;
     }
   } else {
-    // Best option for face detection/recognition
     config.frame_size = FRAMESIZE_240X240;
 #if CONFIG_IDF_TARGET_ESP32S3
     config.fb_count = 2;
 #endif
   }
 
-#if defined(CAMERA_MODEL_ESP_EYE)
-  pinMode(13, INPUT_PULLUP);
-  pinMode(14, INPUT_PULLUP);
-#endif
-
-  // camera init
   esp_err_t err = esp_camera_init(&config);
   if (err != ESP_OK) {
-    Serial.printf("Camera init failed with error 0x%x", err);
+    Serial.printf("Camera init failed with error 0x%x\n", err);
     return;
   }
 
   sensor_t *s = esp_camera_sensor_get();
-  // initial sensors are flipped vertically and colors are a bit saturated
   if (s->id.PID == OV3660_PID) {
-    s->set_vflip(s, 1);        // flip it back
-    s->set_brightness(s, 1);   // up the brightness just a bit
-    s->set_saturation(s, -2);  // lower the saturation
+    s->set_vflip(s, 1);
+    s->set_brightness(s, 1);
+    s->set_saturation(s, -2);
   }
-  // drop down frame size for higher initial frame rate
   if (config.pixel_format == PIXFORMAT_JPEG) {
     s->set_framesize(s, FRAMESIZE_QVGA);
   }
 
-#if defined(CAMERA_MODEL_M5STACK_WIDE) || defined(CAMERA_MODEL_M5STACK_ESP32CAM)
-  s->set_vflip(s, 1);
-  s->set_hmirror(s, 1);
-#endif
-
-#if defined(CAMERA_MODEL_ESP32S3_EYE)
-  s->set_vflip(s, 1);
-#endif
-
-// Setup LED FLash if LED pin is defined in camera_pins.h
 #if defined(LED_GPIO_NUM)
   setupLedFlash();
 #endif
 
-  // Configuração de IP Fixo - Sala 05 (Hotspot 4G)
-  IPAddress local_IP(192, 168, 43, 202);
-  IPAddress gateway(192, 168, 43, 1);
-  IPAddress subnet(255, 255, 255, 0);
-  IPAddress primaryDNS(8, 8, 8, 8);
+  // --- PORTAL CAPTIVO PARA O USUÁRIO ESCOLHER A REDE ---
+  WiFi.mode(WIFI_STA);
+  WiFiManager wm;
+  
+  // Se não achar rede salva em 3 minutos, reinicia para tentar de novo
+  wm.setConfigPortalTimeout(180); 
 
-  if (!WiFi.config(local_IP, gateway, subnet, primaryDNS)) {
-    Serial.println("Falha ao configurar IP estático");
+  // Cria a rede "CAM-SALA05-SETUP" caso não conecte em nenhuma rede salva
+  bool res = wm.autoConnect("CAM-SALA05-SETUP");
+
+  if (!res) {
+    Serial.println("Falha ao conectar ou tempo esgotado. Reiniciando...");
+    delay(2000);
+    ESP.restart();
   }
 
-  WiFi.begin(ssid, password);
   WiFi.setSleep(false);
 
-  Serial.print("WiFi connecting");
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-
   if (MDNS.begin("cam-sala05")) {
+    MDNS.addService("http", "tcp", 80);
     MDNS.addService("http", "tcp", 81);
-    Serial.println("\n[mDNS] Câmera ativa em: http://cam-sala05.local:81/stream");
+    Serial.println("[mDNS] Ativo em: http://cam-sala05.local:81/stream");
   }
 
-  Serial.println("WiFi connected");
   startCameraServer();
 
-  Serial.print("Camera Ready! Use 'http://");
+  Serial.print("Camera pronta! IP na rede escolhida: http://");
   Serial.print(WiFi.localIP());
-  Serial.println("' to connect");
+  Serial.println(":81/stream");
+}
 
 void loop() {
-  // Do nothing. Everything is done in another task by the web server
   delay(10000);
 }
