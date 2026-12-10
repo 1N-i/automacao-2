@@ -21,7 +21,8 @@
     ],
     "win": {
       "target": "portable",
-      "icon": "www/imagens/logoIF.png"
+      "icon": "www/imagens/logoIF.png",
+      "signAndEditExecutable": false
     }
   },
   "devDependencies": {
@@ -32,5 +33,8 @@
   "dependencies": {
     "@capacitor/core": "^6.2.0",
     "@capacitor/android": "^6.2.0"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
   }
 }
