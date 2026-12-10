@@ -1,9 +1,17 @@
 #include <Arduino.h>
 #include "esp_camera.h"
 #include <WiFi.h>
-#include <WiFiManager.h> // Permite ao usuário escolher a rede pelo navegador
 #include <ESPmDNS.h>
 #include "board_config.h"
+
+// Credenciais da rede privada
+const char* SSID_REDE = "NOME_DA_REDE";
+const char* SENHA_REDE = "SENHA_DA_REDE";
+
+// IP estático na faixa 192.168.0.x da rede (evitando conflito com .101 dos atuadores)
+IPAddress local_IP(192, 168, 0, 102);
+IPAddress gateway(192, 168, 0, 1);
+IPAddress subnet(255, 255, 255, 0);
 
 void startCameraServer();
 void setupLedFlash();
@@ -76,37 +84,41 @@ void setup() {
   setupLedFlash();
 #endif
 
-  // --- PORTAL CAPTIVO PARA O USUÁRIO ESCOLHER A REDE ---
+  // --- CONEXÃO DIRETA COM IP ESTÁTICO ---
   WiFi.mode(WIFI_STA);
-  WiFiManager wm;
-  
-  // Se não achar rede salva em 3 minutos, reinicia para tentar de novo
-  wm.setConfigPortalTimeout(180); 
+  WiFi.setAutoReconnect(true);
 
-  // Cria a rede "CAM-SALA05-SETUP" caso não conecte em nenhuma rede salva
-  bool res = wm.autoConnect("CAM-SALA05-SETUP");
-
-  if (!res) {
-    Serial.println("Falha ao conectar ou tempo esgotado. Reiniciando...");
-    delay(2000);
-    ESP.restart();
+  if (!WiFi.config(local_IP, gateway, subnet)) {
+    Serial.println("[Wi-Fi] Falha ao configurar IP estático!");
   }
 
+  WiFi.begin(SSID_REDE, SENHA_REDE);
   WiFi.setSleep(false);
+
+  Serial.print("Conectando a camera na rede");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println();
 
   if (MDNS.begin("cam-sala05")) {
     MDNS.addService("http", "tcp", 80);
     MDNS.addService("http", "tcp", 81);
-    Serial.println("[mDNS] Ativo em: http://cam-sala05.local:81/stream");
+    Serial.println("[mDNS] Ativo em: IP_FIXO:81/stream");
   }
 
   startCameraServer();
 
-  Serial.print("Camera pronta! IP na rede escolhida: http://");
+  Serial.print("Camera pronta! Stream em: http://");
   Serial.print(WiFi.localIP());
   Serial.println(":81/stream");
 }
 
 void loop() {
+  if (WiFi.status() != WL_CONNECTED) {
+    WiFi.disconnect();
+    WiFi.reconnect();
+  }
   delay(10000);
 }
