@@ -12,8 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Instalar dependencias do Capacitor
-        run: npm ci
+      - name: Instalar dependencias e sincronizar Capacitor
+        run: |
+          npm ci
+          npx cap sync android
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
